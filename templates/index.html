@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GitHub Activity</title>
+</head>
+<body>
+    <h2>Latest Repository Activity</h2>
+    <div id="events"></div>
+
+<script>
+function fetchEvents() {
+    fetch('/events')
+    .then(res => res.json())
+    .then(data => {
+        const container = document.getElementById('events');
+        container.innerHTML = '';
+
+        data.forEach(event => {
+            let message = '';
+            let date = new Date(event.timestamp).toUTCString();
+
+            if (event.action_type === "push") {
+                message = `${event.author} pushed to ${event.to_branch} on ${date}`;
+            }
+
+            if (event.action_type === "pull_request") {
+                message = `${event.author} submitted a pull request from ${event.from_branch} to ${event.to_branch} on ${date}`;
+            }
+
+            if (event.action_type === "merge") {
+                message = `${event.author} merged branch ${event.from_branch} to ${event.to_branch} on ${date}`;
+            }
+
+            const p = document.createElement('p');
+            p.textContent = message;
+            container.appendChild(p);
+        });
+    });
+}
+
+setInterval(fetchEvents, 15000);
+fetchEvents();
+</script>
+
+</body>
+</html>
